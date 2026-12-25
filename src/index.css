@@ -1,0 +1,101 @@
+@import 'tailwindcss';
+/* Room for two columns: a desktop, or a phone or tablet on its side. */
+@custom-variant wide (@media ((width >= 64rem) or ((orientation: landscape) and (width >= 40rem))));
+
+/* A phone on its side: very little height. */
+@custom-variant low (@media (orientation: landscape) and (height < 30rem));
+
+@theme {
+  --color-ink: #111111;
+  --color-graphite: #474744;
+  --color-ash: #bdbcb8;
+  --color-concrete: #d6d5d1;
+  --color-plaster: #e9e8e4;
+  --color-card: #f7f7f6;
+  --color-ground: #f2f2f2;
+  --color-fuchsia: #ff1e8a;
+  --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --ease-taut: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --radius-none: 0;
+  --gap-lead: 1rem;
+  --gap-body: clamp(1.75rem, 4.5vh, 2.75rem);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 52px; scrollbar-gutter: stable; background: var(--color-ground); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  /* the header is taller on phones, where the concept label has its own line */
+  @media (width < 40rem) { html { scroll-padding-top: 80px; } }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { font-family: var(--font-sans); color: var(--color-ink); line-height: 1.5; font-size: 1rem; }
+  button, [role='slider'], label:has(input), summary { cursor: pointer; }
+  a, button, label, summary { touch-action: manipulation; }
+  /* White ring + ink outline: visible on concrete, card, photo and ink alike. */
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+  [tabindex='-1']:focus { outline: none; box-shadow: none; }
+  ::selection { background: var(--color-fuchsia); color: var(--color-ink); }
+  dialog { margin: 0; padding: 0; border: 0; max-width: none; max-height: none; color: inherit; }
+  dialog::backdrop { background: rgb(17 17 17 / 0.62); }
+}
+
+@layer components {
+  .display { font-weight: 800; font-stretch: 125%; letter-spacing: -0.035em; line-height: 1; text-wrap: balance; }
+  /* One heading size and one set of distances for every section. */
+  .title { font-size: clamp(1.75rem, 3.4vw, 3.25rem); text-align: center; }
+  .lead { margin-top: var(--gap-lead); text-align: center; text-wrap: balance; }
+  .body { margin-top: var(--gap-body); }
+  .band { padding-block: clamp(3.5rem, 7vw, 6rem); }
+  .spec { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.8125rem; }
+  .wall { background: linear-gradient(rgb(214 213 209 / 0.42), rgb(214 213 209 / 0.42)), var(--concrete-img, none) center / cover, var(--color-concrete); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.25rem; border-radius: 14px; font-weight: 500; font-size: 0.9375rem; line-height: 1.2; background: var(--color-ink); color: #fff; border: 1px solid var(--color-ink); transition: background-color 0.15s, color 0.15s, transform 0.15s var(--ease-taut); }
+  @media (hover: hover) { .btn:hover { background: var(--color-fuchsia); border-color: var(--color-fuchsia); color: var(--color-ink); } }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn-line { background: transparent; color: inherit; border-color: currentColor; }
+  @media (hover: hover) { .btn-line:hover { background: var(--color-fuchsia); } }
+  .btn-inv { background: #fff; color: var(--color-ink); border-color: #fff; }
+  @media (hover: hover) { .btn-inv:hover { background: var(--color-fuchsia); } }
+  .btn:disabled { background: var(--color-concrete); color: var(--color-graphite); border-color: var(--color-graphite); cursor: not-allowed; transform: none; }
+  .scrub { appearance: none; width: 100%; height: 28px; background: transparent; color: inherit; cursor: ew-resize; }
+  .scrub::-webkit-slider-runnable-track { height: 2px; background: currentColor; }
+  .scrub::-moz-range-track { height: 2px; background: currentColor; }
+  .scrub::-webkit-slider-thumb { appearance: none; width: 14px; height: 28px; margin-top: -13px; background: var(--color-fuchsia); border: 2px solid currentColor; }
+  .scrub::-moz-range-thumb { width: 12px; height: 26px; border-radius: 0; background: var(--color-fuchsia); border: 2px solid currentColor; }
+  /* product page: soft corners, text controls */
+  .angle { min-height: 36px; padding: 0 0.75rem; text-underline-offset: 6px; }
+  @media (width < 360px) { .angle { padding: 0 0.45rem; } }
+  @media (hover: hover) { .angle:hover { text-decoration: underline; } }
+  /* The brand fuchsia is too light for small type on grey, so the word is a deeper pink and the line is the brand one. */
+  .angle[aria-pressed='true'] { color: #d10068; font-weight: 650; text-decoration: underline var(--color-fuchsia) 2px; }
+  .swatch { position: relative; display: block; padding-bottom: 6px; border-bottom: 2px solid transparent; }
+  @media (hover: hover) { .swatch:hover { border-color: #8a8985; } }
+  .swatch:has(input:checked), .charm:has(input:checked) { border-color: var(--color-ink); }
+  .swatch:has(input:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+  .swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .charm { position: relative; display: block; padding: 0.75rem 0.375rem 0.625rem; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px #d2d1cd; }
+  @media (hover: hover) { .charm:hover { box-shadow: inset 0 0 0 1px #6f6e6a; } }
+  .charm:has(input:checked) { box-shadow: inset 0 0 0 2px var(--color-ink); }
+  .charm:has(input:checked)::after { content: ''; position: absolute; top: 7px; right: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.7 2.7L13 6.5' fill='none' stroke='white' stroke-width='1.8'/%3E%3C/svg%3E"); }
+  .charm[data-full] img { opacity: 0.35; }
+  .charm:has(input:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+  .charm input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .slide-on { transition: transform 0.35s var(--ease-taut); }
+  @starting-style { .slide-on { opacity: 0; } }
+  .fold summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; list-style: none; }
+  .fold summary::-webkit-details-marker { display: none; }
+  .fold summary::after { content: ''; flex: none; width: 13px; height: 13px; background: linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat, linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat; }
+  .fold[open] summary::after { background: linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat; }
+  .lift-liquid { filter: brightness(1.07); mix-blend-mode: multiply; } /* backdrop goes white, then takes the page's grey */
+  /* lets a studio photo melt into a panel of the same grey */
+  .fade-edges { mask: linear-gradient(90deg, #0000, #000 var(--edge, 7%) calc(100% - var(--edge, 7%)), #0000), linear-gradient(#0000, #000 7% 93%, #0000); mask-composite: intersect; }
+  /* In at an easy pace, out quicker. The dimmed page fades with it. */
+  .sheet { position: fixed; inset: 0 0 0 auto; height: 100dvh; background: var(--color-card); transform: translateX(100%); transition: transform 0.2s var(--ease-taut), overlay 0.2s allow-discrete, display 0.2s allow-discrete; }
+  .sheet[open] { transform: none; transition-duration: 0.32s; }
+  .sheet::backdrop { opacity: 0; transition: opacity 0.2s, overlay 0.2s allow-discrete, display 0.2s allow-discrete; }
+  .sheet[open]::backdrop { opacity: 1; }
+  @starting-style { .sheet[open] { transform: translateX(100%); } .sheet[open]::backdrop { opacity: 0; } }
+}
+
+@media (forced-colors: active) { .swatch:has(input:checked), .charm:has(input:checked) { outline: 2px solid Highlight; } }
+/* Set from the device setting, or from the Motion button in the header. */
+html[data-motion='off'] { scroll-behavior: auto; }
+html[data-motion='off'] :is(*, *::before, *::after) { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
